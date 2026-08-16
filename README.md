@@ -261,3 +261,61 @@ including idempotency and financial-total consistency), all 8 AI agents
 - MSSQL configuration is standard and complete, but wasn't tested against
   a live SQL Server instance in the build environment — test it against
   yours before relying on it for a live demo.
+
+---
+
+## 13. Project Description
+Candidate Intake
+↓
+Resume Collection
+↓
+Resume Parsing
+↓
+Candidate Matching
+↓
+Freelancer Management
+↓
+Interview Coordination
+↓
+Follow-up
+↓
+Placement
+↓
+Financial Tracking
+↓
+Recruitment Analytics
+
+---
+
+## 14. Key modules
+
+Document:
+Candidate Management
+Freelancer HR Management
+Client Company Management
+Job Role Management
+Resume Collection
+Resume Parsing
+Candidate Matching
+Interview Coordination
+Follow-up Management
+Placement & Financial Management
+Recruitment Analytics
+Reporting
+Google Forms Integration
+Google Drive Integration
+Notification Management
+AI Agent Command Center
+
+---
+
+## 15. Technology Stack
+Backend       → Django
+Language      → Python
+Database      → SQL/SQLite development database
+Frontend      → HTML, CSS, JavaScript
+Integration   → Google Forms
+File Storage  → Google Drive
+Analytics     → Django Analytics Dashboard
+Testing       → Django Test Framework
+Version Ctrl  → Git/GitHub
