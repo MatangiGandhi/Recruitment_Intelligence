@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Google Forms / Drive Integration{% endblock %}
+{% block page_heading %}Google Forms / Drive Integration{% endblock %}
+{% block content %}
+<div class="alert alert-{% if mode == 'live' %}success{% else %}secondary{% endif %} small">
+    <strong>Mode: {{ mode|upper }}.</strong>
+    {% if mode == "mock" %}
+        Running fully offline — no Google credentials configured. The Resume Collection Agent reads from an in-app demo intake queue instead of live Google Forms.
+    {% else %}
+        Live mode is selected. Forms configured: {{ forms_configured|yesno:"Yes,No — set GOOGLE_SERVICE_ACCOUNT_FILE and GOOGLE_FORM_ID in .env" }}. Drive configured: {{ drive_configured|yesno:"Yes,No — set GOOGLE_SERVICE_ACCOUNT_FILE and GOOGLE_DRIVE_FOLDER_ID in .env" }}.
+    {% endif %}
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card-surface">
+            <h2 class="section-heading">Google Forms Intake Queue (Demo)</h2>
+            {% if queue_preview %}
+            <table class="table table-sm">
+                <thead><tr><th>Name</th><th>Role Applied For</th></tr></thead>
+                <tbody>
+                {% for item in queue_preview %}
+                    <tr><td>{{ item.name }}</td><td>{{ item.role_applied_for }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <form method="post" action="{% url 'agents:run_agent' 'RESUME_COLLECTION' %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-primary"><i class="bi bi-cloud-download"></i> Run Resume Collection Agent</button>
+            </form>
+            {% else %}
+            <p class="text-muted-sm mb-0">Demo intake queue is empty — every demo submission has already been collected into Candidate Management.</p>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-surface">
+            <h2 class="section-heading">Google Drive — Resume Files (Demo)</h2>
+            <table class="table table-sm">
+                <thead><tr><th>File</th><th>Uploaded</th><th>Size</th></tr></thead>
+                <tbody>
+                {% for f in drive_files %}
+                    <tr><td>{{ f.file_name }}</td><td>{{ f.uploaded_at }}</td><td>{{ f.size_kb }} KB</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            <p class="text-muted-sm mb-0">Real candidate resume uploads (via Candidate Add/Edit) are stored locally under <code>/media/resumes/</code> until live Drive integration is enabled.</p>
+        </div>
+    </div>
+</div>
+
+<div class="card-surface mt-4">
+    <h2 class="section-heading">Switching to Live Google Integration</h2>
+    <ol class="text-muted-sm mb-0">
+        <li>Create a Google Cloud service account with access to the target Form and Drive folder.</li>
+        <li>Download the service account JSON key and reference its path in <code>GOOGLE_SERVICE_ACCOUNT_FILE</code> in <code>.env</code>.</li>
+        <li>Set <code>GOOGLE_FORM_ID</code> and <code>GOOGLE_DRIVE_FOLDER_ID</code> in <code>.env</code>.</li>
+        <li>Set <code>GOOGLE_INTEGRATION_MODE=live</code> in <code>.env</code>.</li>
+        <li>Install the optional Google packages listed (commented out) in <code>requirements.txt</code>.</li>
+        <li>Implement the API calls in <code>services/google_forms_service.py</code> and <code>services/google_drive_service.py</code> (marked with <code>NotImplementedError</code>).</li>
+    </ol>
+</div>
+{% endblock %}

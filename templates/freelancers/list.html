@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Freelancer HRs{% endblock %}
+{% block page_heading %}Freelancer HR Management{% endblock %}
+{% block content %}
+<div class="table-card">
+    <div class="table-toolbar">
+        <form class="filter-form" method="get">
+            <input type="text" name="q" class="form-control" placeholder="Search by name..." value="{{ q }}" style="width:220px">
+            <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">All</option>
+                <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+            </select>
+            <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+        <a href="{% url 'freelancers:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Freelancer HR</a>
+    </div>
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Name</th><th>Contact</th><th>Total Candidates</th><th>Placed</th><th>Placement Rate</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+            {% for f in page_obj.object_list %}
+                <tr>
+                    <td><a href="{% url 'freelancers:detail' f.pk %}" class="fw-semibold text-reset">{{ f.name }}</a></td>
+                    <td class="text-muted-sm">{{ f.email|default:"—" }} {% if f.phone %}&middot; {{ f.phone }}{% endif %}</td>
+                    <td>{{ f.total_candidates }}</td>
+                    <td>{{ f.total_placed }}</td>
+                    <td>{{ f.placement_rate }}%</td>
+                    <td><span class="badge bg-{% if f.is_active %}success{% else %}secondary{% endif %}">{% if f.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                    <td class="text-end"><a href="{% url 'freelancers:update' f.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="px-3 pb-3">{% include "partials/pagination.html" %}</div>
+    {% else %}{% include "partials/empty_state.html" with message="No Freelancer HRs found." %}{% endif %}
+</div>
+{% endblock %}

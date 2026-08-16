@@ -1,0 +1,24 @@
+# --- Core framework ---
+Django==5.0.6
+djangorestframework==3.15.1
+
+# --- Excel import/export ---
+openpyxl==3.1.2
+
+# --- Microsoft SQL Server support (only needed when DB_ENGINE=mssql in .env) ---
+# On Windows you also need to install "ODBC Driver 17 (or 18) for SQL Server"
+# from Microsoft before these will connect.
+mssql-django==1.8.0
+pyodbc==5.1.0
+python-dotenv
+# --- Production-ish niceties (optional but included) ---
+python-dateutil==2.9.0.post0
+whitenoise==6.6.0
+
+# --- Google Forms/Drive integration (only needed if you switch
+# GOOGLE_INTEGRATION_MODE=live in .env — NOT required to run the app,
+# which defaults to a mock integration) ---
+google-api-python-client==2.132.0
+google-auth==2.29.0
+google-auth-httplib2==0.2.0
+google-auth-oauthlib==1.2.0

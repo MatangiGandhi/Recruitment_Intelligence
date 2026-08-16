@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}{{ freelancer.name }}{% endblock %}
+{% block page_heading %}{{ freelancer.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <span class="badge bg-{% if freelancer.is_active %}success{% else %}secondary{% endif %}">{% if freelancer.is_active %}Active{% else %}Inactive{% endif %}</span>
+    <a href="{% url 'freelancers:update' freelancer.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+</div>
+<div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Total Candidates</div><div class="kpi-value">{{ freelancer.total_candidates }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Placed</div><div class="kpi-value">{{ freelancer.total_placed }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Placement Rate</div><div class="kpi-value">{{ freelancer.placement_rate }}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">Remuneration Earned</div><div class="kpi-value">₹{{ freelancer.total_remuneration_earned|floatformat:0 }}</div></div>
+</div>
+<div class="table-card">
+    <div class="table-toolbar"><strong>Assigned Candidates</strong></div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Name</th><th>Client</th><th>Role</th><th>CV Status</th><th>Placement</th><th>Date Assigned</th></tr></thead>
+            <tbody>
+            {% for c in candidates %}
+                <tr>
+                    <td><a href="{% url 'candidates:detail' c.pk %}" class="text-reset">{{ c.name }}</a></td>
+                    <td>{{ c.client_company|default:"—" }}</td>
+                    <td>{{ c.job_role|default:"—" }}</td>
+                    <td><span class="badge bg-{{ c.cv_status|status_badge }}">{{ c.get_cv_status_display }}</span></td>
+                    <td>{% if c.placement_status %}<span class="badge bg-{{ c.placement_status|status_badge }}">{{ c.placement_status_display }}</span>{% else %}—{% endif %}</td>
+                    <td>{{ c.date_assigned|default:"—" }}</td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="text-center text-muted-sm py-4">No candidates assigned yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

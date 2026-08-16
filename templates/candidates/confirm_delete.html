@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete Candidate{% endblock %}
+{% block page_heading %}Delete Candidate{% endblock %}
+{% block content %}
+<div class="form-card">
+    <p>Are you sure you want to delete <strong>{{ object.name }}</strong>? This also removes their placement, financial, interview and follow-up records. This action cannot be undone.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a href="{% url 'candidates:detail' object.pk %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}{{ role.title }}{% endblock %}
+{% block page_heading %}{{ role.title }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <span class="badge bg-{% if role.is_active %}success{% else %}secondary{% endif %}">{% if role.is_active %}Active{% else %}Inactive{% endif %}</span>
+    <a href="{% url 'jobs:update' role.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+</div>
+<div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Total Candidates</div><div class="kpi-value">{{ role.total_candidates }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Placed</div><div class="kpi-value">{{ role.total_placed }}</div></div>
+</div>
+<div class="table-card">
+    <div class="table-toolbar"><strong>Candidates</strong></div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Name</th><th>Freelancer HR</th><th>Client</th><th>CV Status</th><th>Placement</th></tr></thead>
+            <tbody>
+            {% for c in candidates %}
+                <tr>
+                    <td><a href="{% url 'candidates:detail' c.pk %}" class="text-reset">{{ c.name }}</a></td>
+                    <td>{{ c.freelancer_hr|default:"—" }}</td>
+                    <td>{{ c.client_company|default:"—" }}</td>
+                    <td><span class="badge bg-{{ c.cv_status|status_badge }}">{{ c.get_cv_status_display }}</span></td>
+                    <td>{% if c.placement_status %}<span class="badge bg-{{ c.placement_status|status_badge }}">{{ c.placement_status_display }}</span>{% else %}—{% endif %}</td>
+                </tr>
+            {% empty %}<tr><td colspan="5" class="text-center text-muted-sm py-4">No candidates yet.</td></tr>{% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environment
+venv/
+env/
+
+# Django
+*.log
+staticfiles/
+
+# Uploaded files / candidate resumes
+media/
+
+# Environment & secrets
+.env
+.env.txt
+!.env.example
+credentials/
+*.json
+
+# Database
+*.sqlite3
+
+# Editors
+.vscode/
+.idea/
+
+database/seed_data/*.xlsx

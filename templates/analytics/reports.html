@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block page_heading %}Reports{% endblock %}
+{% block content %}
+<p class="text-muted-sm mb-4">Exportable reports generated live from the database. Power BI handles deeper visual analytics — see <code>database/powerbi_views.sql</code> and the README for connecting Power BI Desktop.</p>
+<div class="row g-3">
+    {% for key, label in report_types.items %}
+    <div class="col-md-4">
+        <div class="card-surface h-100 d-flex flex-column">
+            <h6 class="fw-semibold">{{ label }}</h6>
+            <p class="text-muted-sm flex-grow-1">
+                {% if key == "candidate" %}Candidate roster with CV status, contact and source.
+                {% elif key == "recruitment" %}Full recruitment workflow: candidate, freelancer, client, role, statuses.
+                {% elif key == "placement" %}Placement outcomes by candidate and client company.
+                {% elif key == "freelancer" %}Freelancer HR workload, placement rate and earnings.
+                {% elif key == "client" %}Client company candidate volume, placements and billing.
+                {% elif key == "financial" %}Full financial ledger: amount charged, candidate payment, remuneration, net retained.
+                {% endif %}
+            </p>
+            <a href="{% url 'analytics:export_report' key %}" class="btn btn-outline-primary btn-sm"><i class="bi bi-download"></i> Download CSV</a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

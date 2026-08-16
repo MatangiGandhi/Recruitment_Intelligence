@@ -1,0 +1,22 @@
+{% load static %}
+<aside class="app-sidebar" id="appSidebar">
+    <div class="sidebar-brand">
+        <div class="brand-mark">ZT</div>
+        <div class="brand-text">
+            <div class="brand-title">ZesTechinc</div>
+            <div class="brand-subtitle">Recruitment Platform</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        {% for item in nav_items %}
+            <a class="sidebar-link {% if request.resolver_match and request.resolver_match.view_name == item.url %}active{% endif %}"
+               href="{% url item.url %}">
+                <i class="bi bi-{{ item.icon }}"></i>
+                <span>{{ item.label }}</span>
+            </a>
+        {% endfor %}
+    </nav>
+    <div class="sidebar-footer">
+        <span class="badge bg-light text-dark border">Role: {{ current_role|title }}</span>
+    </div>
+</aside>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}Placement & Financial Tracking{% endblock %}
+{% block page_heading %}Placement &amp; Financial Tracking{% endblock %}
+{% block content %}
+<div class="table-card">
+    <div class="table-toolbar">
+        <form class="filter-form" method="get">
+            <input type="text" name="q" class="form-control" placeholder="Search candidate..." value="{{ q }}" style="width:200px">
+            <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="client" class="form-select" onchange="this.form.submit()">
+                <option value="">All Clients</option>
+                {% for c in clients %}
+                    <option value="{{ c.id }}" {% if client_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Candidate</th><th>Client</th><th>Freelancer HR</th><th>Status</th>
+                    <th>Charged (₹)</th><th>Candidate Pmt (₹)</th><th>Freelancer Remun. (₹)</th><th>Net Retained (₹)</th><th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in page_obj.object_list %}
+                <tr>
+                    <td><a href="{% url 'candidates:detail' p.candidate.pk %}" class="text-reset fw-semibold">{{ p.candidate.name }}</a></td>
+                    <td>{{ p.candidate.client_company|default:"—" }}</td>
+                    <td>{{ p.candidate.freelancer_hr|default:"—" }}</td>
+                    <td><span class="badge bg-{{ p.status|status_badge }}">{{ p.get_status_display }}</span></td>
+                    <td>{{ p.candidate.financials.amount_charged_to_company|floatformat:0 }}</td>
+                    <td>{{ p.candidate.financials.candidate_payment|floatformat:0 }}</td>
+                    <td>{{ p.candidate.financials.freelancer_remuneration|floatformat:0 }}</td>
+                    <td>{{ p.candidate.financials.net_amount_retained|floatformat:0 }}</td>
+                    <td class="text-end"><a href="{% url 'placements:update' p.candidate.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="px-3 pb-3">{% include "partials/pagination.html" %}</div>
+    {% else %}{% include "partials/empty_state.html" with message="No placement records found." %}{% endif %}
+</div>
+{% endblock %}

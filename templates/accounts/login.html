@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Login{% endblock %}
+{% block auth_content %}
+<div class="auth-card">
+    <div class="auth-logo">ZesTechinc</div>
+    <div class="auth-sub">Recruitment Management &amp; Business Analytics Platform</div>
+
+    {% if form.errors %}
+        <div class="alert alert-danger py-2 small">Invalid username or password. Please try again.</div>
+    {% endif %}
+
+    <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+            <label class="form-label">Username</label>
+            {{ form.username }}
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Password</label>
+            {{ form.password }}
+        </div>
+        <button type="submit" class="btn btn-primary w-100 mb-3">Sign In</button>
+        <div class="text-center">
+            <a href="{% url 'accounts:password_reset' %}" class="text-muted-sm">Forgot your password?</a>
+        </div>
+    </form>
+    <hr>
+    <p class="text-muted-sm mb-0">Internal platform for ZesTechinc Admin, Recruiters and Freelancer HRs. Contact your administrator for access.</p>
+</div>
+{% endblock %}

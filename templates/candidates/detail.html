@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}{{ candidate.name }}{% endblock %}
+{% block page_heading %}{{ candidate.name }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+    <div>
+        <span class="badge bg-{{ candidate.cv_status|status_badge }}">{{ candidate.get_cv_status_display }}</span>
+        {% if candidate.placement_status %}
+        <span class="badge bg-{{ candidate.placement_status|status_badge }}">{{ candidate.placement_status_display }}</span>
+        {% endif %}
+        <span class="badge bg-{{ candidate.source|status_badge }}">{{ candidate.get_source_display }}</span>
+    </div>
+    <div>
+        <a href="{% url 'candidates:update' candidate.pk %}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+        {% if current_role == "ADMIN" %}
+        <a href="{% url 'candidates:delete' candidate.pk %}" class="btn btn-outline-danger btn-sm"><i class="bi bi-trash"></i> Delete</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card-surface mb-4">
+            <h2 class="section-heading">Recruitment Details</h2>
+            <table class="table table-sm mb-0">
+                <tr><th style="width:200px">Freelancer HR</th><td>{{ candidate.freelancer_hr|default:"—" }}</td></tr>
+                <tr><th>Client Company</th><td>{{ candidate.client_company|default:"—" }}</td></tr>
+                <tr><th>Role Applied For</th><td>{{ candidate.job_role|default:"—" }}</td></tr>
+                <tr><th>Date Assigned</th><td>{{ candidate.date_assigned|default:"—" }}</td></tr>
+                <tr><th>Email</th><td>{{ candidate.email|default:"—" }}</td></tr>
+                <tr><th>Phone</th><td>{{ candidate.phone|default:"—" }}</td></tr>
+                <tr><th>Assigned Recruiter</th><td>{{ candidate.assigned_recruiter|default:"Unassigned" }}</td></tr>
+            </table>
+        </div>
+
+        {% if current_role != "FREELANCER" %}
+        <div class="card-surface mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="section-heading mb-0">Placement &amp; Financials</h2>
+                <a href="{% url 'placements:update' candidate.pk %}" class="btn btn-sm btn-outline-secondary">Update</a>
+            </div>
+            <table class="table table-sm mb-0">
+                <tr><th style="width:200px">Placement Status</th><td>{{ candidate.placement_status_display }}</td></tr>
+                {% with fin=candidate.financials %}
+                <tr><th>Amount Charged to Company</th><td>₹{{ fin.amount_charged_to_company|floatformat:0 }}</td></tr>
+                <tr><th>Candidate Payment</th><td>₹{{ fin.candidate_payment|floatformat:0 }}</td></tr>
+                <tr><th>Freelancer Remuneration</th><td>₹{{ fin.freelancer_remuneration|floatformat:0 }}</td></tr>
+                <tr><th>Net Retained by ZesTechinc</th><td>₹{{ fin.net_amount_retained|floatformat:0 }}</td></tr>
+                {% endwith %}
+            </table>
+        </div>
+        {% endif %}
+
+        <div class="card-surface">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="section-heading mb-0">Interviews</h2>
+                {% if current_role != "FREELANCER" %}
+                <a href="{% url 'workflow:interview_create' %}?candidate={{ candidate.pk }}" class="btn btn-sm btn-outline-secondary">Schedule</a>
+                {% endif %}
+            </div>
+            {% if candidate.interviews.all %}
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Date</th><th>Mode</th><th>Status</th><th>Interviewer</th></tr></thead>
+                <tbody>
+                {% for i in candidate.interviews.all %}
+                    <tr><td>{{ i.scheduled_at }}</td><td>{{ i.get_mode_display }}</td><td><span class="badge bg-{{ i.status|status_badge }}">{{ i.get_status_display }}</span></td><td>{{ i.interviewer_name|default:"—" }}</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% else %}<p class="text-muted-sm mb-0">No interviews scheduled yet.</p>{% endif %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card-surface">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h2 class="section-heading mb-0">Follow-ups</h2>
+                <a href="{% url 'workflow:followup_create' %}?candidate={{ candidate.pk }}" class="btn btn-sm btn-outline-secondary">Log Follow-up</a>
+            </div>
+            {% if candidate.followups.all %}
+                {% for f in candidate.followups.all %}
+                <div class="mb-3 pb-3 border-bottom">
+                    <div class="d-flex justify-content-between">
+                        <strong class="small">{{ f.get_method_display }}</strong>
+                        <span class="text-muted-sm">{{ f.follow_up_date }}</span>
+                    </div>
+                    <div class="text-muted-sm">{{ f.notes|default:"No notes." }}</div>
+                </div>
+                {% endfor %}
+            {% else %}<p class="text-muted-sm mb-0">No follow-ups logged yet.</p>{% endif %}
+        </div>
+
+        <div class="card-surface mt-4">
+            <h2 class="section-heading">AI Agent Activity</h2>
+            {% if candidate.agent_logs.all %}
+                {% for log in candidate.agent_logs.all|slice:":5" %}
+                <div class="mb-2 pb-2 border-bottom small">
+                    <div class="d-flex justify-content-between">
+                        <strong>{{ log.get_agent_name_display }}</strong>
+                        <span class="badge bg-{{ log.status|status_badge }}">{{ log.get_status_display }}</span>
+                    </div>
+                    <div class="text-muted-sm">{{ log.output_summary|truncatechars:100 }}</div>
+                </div>
+                {% endfor %}
+            {% else %}<p class="text-muted-sm mb-0">No AI agent activity yet.</p>{% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

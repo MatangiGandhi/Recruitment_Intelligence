@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}AI Agent Command Center{% endblock %}
+{% block page_heading %}AI Agent Command Center{% endblock %}
+{% block content %}
+
+<div class="alert alert-info d-flex justify-content-between align-items-center small">
+    <span><i class="bi bi-info-circle me-1"></i> Every agent below runs deterministic, rule-based demo logic (see <code>agents/README.md</code>) — not a trained AI model. Actions that touch client/freelancer assignment or create interviews require your approval below.</span>
+    {% if pending_count %}<span class="badge bg-warning text-dark">{{ pending_count }} pending approval</span>{% endif %}
+</div>
+
+<h2 class="section-heading">Run an Agent</h2>
+<div class="row g-3 mb-4">
+    {% for value, label in agent_choices %}
+    <div class="col-md-3 col-sm-6">
+        <div class="agent-card">
+            <h6>{{ label }}</h6>
+            <p>
+                {% if value == "RESUME_COLLECTION" %}Pulls the next submission from the Google Forms intake queue.
+                {% elif value == "RESUME_PARSING" %}Scans a candidate's on-file text for skill keywords and marks it Reviewed.
+                {% elif value == "CANDIDATE_MATCHING" %}Suggests the best-fit client company for a candidate's role.
+                {% elif value == "FREELANCER_MANAGEMENT" %}Ranks Freelancer HRs by workload and suggests an assignment.
+                {% elif value == "INTERVIEW_COORDINATION" %}Proposes an interview slot for a candidate.
+                {% elif value == "NOTIFICATION_FOLLOWUP" %}Flags candidates overdue for a follow-up and notifies Admins.
+                {% elif value == "ANALYTICS_DASHBOARD" %}Refreshes a point-in-time KPI snapshot.
+                {% elif value == "REPORTING" %}Confirms a report dataset is ready for export.
+                {% endif %}
+            </p>
+            <form method="post" action="{% url 'agents:run_agent' value %}">
+                {% csrf_token %}
+                {% if value in candidate_scoped_agents %}
+                    <select name="candidate_id" class="form-select form-select-sm mb-2" required>
+                        <option value="">Select candidate…</option>
+                        {% for c in candidates %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}
+                    </select>
+                {% elif value == "REPORTING" %}
+                    <select name="report_type" class="form-select form-select-sm mb-2">
+                        <option>Recruitment</option><option>Candidate</option><option>Placement</option>
+                        <option>Freelancer</option><option>Client</option><option>Financial</option>
+                    </select>
+                {% endif %}
+                <button type="submit" class="btn btn-sm btn-primary w-100"><i class="bi bi-play-fill"></i> Run</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<h2 class="section-heading">Execution Log</h2>
+<div class="table-card">
+    <div class="table-toolbar">
+        <form class="filter-form" method="get">
+            <select name="agent" class="form-select" onchange="this.form.submit()">
+                <option value="">All Agents</option>
+                {% for value, label in agent_choices %}<option value="{{ value }}" {% if value == agent_filter %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}<option value="{{ value }}" {% if value == status_filter %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+        </form>
+    </div>
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Agent</th><th>Candidate</th><th>Output</th><th>Status</th><th>Triggered By</th><th>When</th><th></th></tr></thead>
+            <tbody>
+            {% for log in page_obj.object_list %}
+                <tr>
+                    <td class="fw-semibold">{{ log.get_agent_name_display }}</td>
+                    <td>{% if log.candidate %}<a href="{% url 'candidates:detail' log.candidate.pk %}" class="text-reset">{{ log.candidate.name }}</a>{% else %}—{% endif %}</td>
+                    <td class="text-muted-sm" style="max-width:320px">{{ log.output_summary|truncatechars:140 }}</td>
+                    <td><span class="badge bg-{{ log.status|status_badge }}">{{ log.get_status_display }}</span></td>
+                    <td>{{ log.triggered_by|default:"System" }}</td>
+                    <td class="text-muted-sm">{{ log.created_at|date:"d M, H:i" }}</td>
+                    <td class="text-end">
+                        {% if log.status == "PENDING_APPROVAL" %}
+                            <div class="d-flex gap-2 justify-content-end">
+
+                                <form method="post"
+                                        action="{% url 'agents:approve_log' log.pk %}"
+                                        class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-success">
+                                        Approve
+                                    </button>
+                                </form>
+
+                                <form method="post"
+                                        action="{% url 'agents:reject_log' log.pk %}"
+                                        class="d-inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        Reject
+                                    </button>
+                                </form>
+
+                            </div>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="px-3 pb-3">{% include "partials/pagination.html" %}</div>
+    {% else %}{% include "partials/empty_state.html" with message="No agent runs yet — try one above." %}{% endif %}
+</div>
+{% endblock %}

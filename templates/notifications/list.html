@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+{% block content %}
+<div class="table-card">
+    <div class="table-toolbar">
+        <strong>{{ page_obj.paginator.count }} total</strong>
+        <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-secondary">Mark all as read</button></form>
+    </div>
+    {% if page_obj.object_list %}
+        <div class="list-group list-group-flush">
+        {% for n in page_obj.object_list %}
+            <div class="list-group-item d-flex justify-content-between align-items-start {% if not n.is_read %}bg-light{% endif %}">
+                <div>
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="badge bg-secondary">{{ n.get_notification_type_display }}</span>
+                        <strong class="small">{{ n.title }}</strong>
+                        {% if not n.is_read %}<span class="badge bg-primary">New</span>{% endif %}
+                    </div>
+                    <div class="text-muted-sm mt-1">{{ n.message }}</div>
+                    <div class="text-muted-sm">{{ n.created_at|date:"d M Y, H:i" }}</div>
+                </div>
+                {% if not n.is_read %}
+                <form method="post" action="{% url 'notifications:mark_read' n.pk %}"><button class="btn btn-sm btn-outline-secondary">Mark Read</button></form>
+                {% endif %}
+            </div>
+        {% endfor %}
+        </div>
+        <div class="px-3 pb-3">{% include "partials/pagination.html" %}</div>
+    {% else %}{% include "partials/empty_state.html" with message="You're all caught up — no notifications." %}{% endif %}
+</div>
+{% endblock %}

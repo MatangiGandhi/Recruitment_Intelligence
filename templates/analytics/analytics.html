@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Recruitment Analytics{% endblock %}
+{% block page_heading %}Recruitment Analytics{% endblock %}
+{% block content %}
+
+<div class="card-surface mb-3">
+    <form class="filter-form" method="get">
+        <select name="client" class="form-select" onchange="this.form.submit()">
+            <option value="">All Clients</option>
+            {% for c in clients %}<option value="{{ c.id }}" {% if client_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}
+        </select>
+        <select name="freelancer" class="form-select" onchange="this.form.submit()">
+            <option value="">All Freelancer HRs</option>
+            {% for f in freelancers %}<option value="{{ f.id }}" {% if freelancer_id == f.id|stringformat:"s" %}selected{% endif %}>{{ f.name }}</option>{% endfor %}
+        </select>
+        <select name="job_role" class="form-select" onchange="this.form.submit()">
+            <option value="">All Job Roles</option>
+            {% for r in job_roles %}<option value="{{ r.id }}" {% if job_role_id == r.id|stringformat:"s" %}selected{% endif %}>{{ r.title }}</option>{% endfor %}
+        </select>
+        {% if client_id or freelancer_id or job_role_id %}
+            <a href="{% url 'analytics:analytics' %}" class="btn btn-sm btn-outline-secondary">Clear Filters</a>
+        {% endif %}
+    </form>
+</div>
+
+<div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Candidates (filtered)</div><div class="kpi-value">{{ metrics.total_candidates }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Placement Rate</div><div class="kpi-value">{{ metrics.placement_rate }}%</div></div>
+    <div class="kpi-card"><div class="kpi-label">Amount Charged</div><div class="kpi-value">₹{{ metrics.amount_charged|floatformat:0 }}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Net Retained</div><div class="kpi-value">₹{{ metrics.net_retained|floatformat:0 }}</div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="chart-card"><h6>Recruitment Funnel (CV Status)</h6><canvas id="funnelChart" height="240"></canvas></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-card"><h6>Placement Analysis</h6><canvas id="placementChart" height="240"></canvas></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-card"><h6>Role-wise Performance</h6><canvas id="roleChart" height="260"></canvas></div>
+    </div>
+    <div class="col-lg-6">
+        <div class="chart-card"><h6>Freelancer HR Performance</h6><canvas id="freelancerChart" height="260"></canvas></div>
+    </div>
+    <div class="col-12">
+        <div class="chart-card"><h6>Assignment Trend Over Time</h6><canvas id="trendChart" height="180"></canvas></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const metrics = {{ metrics_json|safe }};
+
+new Chart(document.getElementById('funnelChart'), {
+    type: 'bar',
+    data: { labels: metrics.cv_status_labels, datasets: [{ label: 'Candidates', data: metrics.cv_status_values, backgroundColor: '#2952e3' }] },
+    options: { plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('placementChart'), {
+    type: 'doughnut',
+    data: { labels: metrics.placement_labels, datasets: [{ data: metrics.placement_values, backgroundColor: ['#27ae60', '#eb5757', '#f2994a', '#828282'] }] },
+    options: { plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('roleChart'), {
+    type: 'bar',
+    data: { labels: metrics.role_distribution.map(r => r.job_role__title), datasets: [{ label: 'Candidates', data: metrics.role_distribution.map(r => r.count), backgroundColor: '#f2994a' }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('freelancerChart'), {
+    type: 'bar',
+    data: { labels: metrics.freelancer_workload.map(r => r.freelancer_hr__name), datasets: [{ label: 'Candidates', data: metrics.freelancer_workload.map(r => r.count), backgroundColor: '#2d9cdb' }] },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: { labels: metrics.trend_labels, datasets: [{ label: 'Candidates Assigned', data: metrics.trend_values, borderColor: '#2952e3', backgroundColor: 'rgba(41,82,227,.1)', tension: .3, fill: true }] },
+});
+</script>
+{% endblock %}

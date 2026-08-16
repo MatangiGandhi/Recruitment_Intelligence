@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}Interviews{% endblock %}
+{% block page_heading %}Interview Management{% endblock %}
+{% block content %}
+<div class="table-card">
+    <div class="table-toolbar">
+        <form class="filter-form" method="get">
+            <input type="text" name="q" class="form-control" placeholder="Search candidate..." value="{{ q }}" style="width:220px">
+            <select name="status" class="form-select" onchange="this.form.submit()">
+                <option value="">All Statuses</option>
+                {% for value, label in status_choices %}
+                    <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+        <a href="{% url 'workflow:interview_create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Schedule Interview</a>
+    </div>
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>Candidate</th><th>Scheduled At</th><th>Mode</th><th>Status</th><th>Interviewer</th><th></th></tr></thead>
+            <tbody>
+            {% for i in page_obj.object_list %}
+                <tr>
+                    <td><a href="{% url 'candidates:detail' i.candidate.pk %}" class="text-reset fw-semibold">{{ i.candidate.name }}</a></td>
+                    <td>{{ i.scheduled_at }}</td>
+                    <td>{{ i.get_mode_display }}</td>
+                    <td><span class="badge bg-{{ i.status|status_badge }}">{{ i.get_status_display }}</span></td>
+                    <td>{{ i.interviewer_name|default:"—" }}</td>
+                    <td class="text-end"><a href="{% url 'workflow:interview_update' i.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a></td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="px-3 pb-3">{% include "partials/pagination.html" %}</div>
+    {% else %}{% include "partials/empty_state.html" with message="No interviews scheduled yet." %}{% endif %}
+</div>
+{% endblock %}

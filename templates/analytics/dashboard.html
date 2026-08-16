@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}Executive Dashboard{% endblock %}
+{% block page_heading %}Executive Dashboard{% endblock %}
+{% block content %}
+
+<div class="kpi-grid">
+    <div class="kpi-card">
+        <div class="kpi-label">Total Candidates</div>
+        <div class="kpi-value">{{ metrics.total_candidates }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Placement Rate</div>
+        <div class="kpi-value">{{ metrics.placement_rate }}%</div>
+        <div class="kpi-sub">{{ metrics.placed_count }} placed</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Amount Charged to Companies</div>
+        <div class="kpi-value">₹{{ metrics.amount_charged|floatformat:0 }}</div>
+    </div>
+    <div class="kpi-card">
+        <div class="kpi-label">Net Retained by ZesTechinc</div>
+        <div class="kpi-value">₹{{ metrics.net_retained|floatformat:0 }}</div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-4 col-md-6">
+        <div class="chart-card"><h6>CV Status Distribution</h6><canvas id="cvStatusChart" height="220"></canvas></div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="chart-card"><h6>Placement Status Distribution</h6><canvas id="placementStatusChart" height="220"></canvas></div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="chart-card"><h6>Candidates Assigned Over Time</h6><canvas id="trendChart" height="220"></canvas></div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="chart-card"><h6>Freelancer HR Workload (Top 10)</h6><canvas id="freelancerChart" height="240"></canvas></div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="chart-card"><h6>Client Company Distribution (Top 10)</h6><canvas id="clientChart" height="240"></canvas></div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="chart-card"><h6>Role-wise Recruitment (Top 10)</h6><canvas id="roleChart" height="240"></canvas></div>
+    </div>
+</div>
+
+<div class="card-surface mt-2">
+    <h2 class="section-heading">Financial Summary</h2>
+    <div class="row text-center g-3">
+        <div class="col-md-3"><div class="kpi-label">Amount Charged</div><div class="kpi-value">₹{{ metrics.amount_charged|floatformat:0 }}</div></div>
+        <div class="col-md-3"><div class="kpi-label">Candidate Payments</div><div class="kpi-value">₹{{ metrics.candidate_payment|floatformat:0 }}</div></div>
+        <div class="col-md-3"><div class="kpi-label">Freelancer Remuneration</div><div class="kpi-value">₹{{ metrics.freelancer_remuneration|floatformat:0 }}</div></div>
+        <div class="col-md-3"><div class="kpi-label">Net Retained</div><div class="kpi-value">₹{{ metrics.net_retained|floatformat:0 }}</div></div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const metrics = {{ metrics_json|safe }};
+const palette = ['#2952e3', '#27ae60', '#f2994a', '#eb5757', '#9b51e0', '#2d9cdb', '#828282'];
+
+new Chart(document.getElementById('cvStatusChart'), {
+    type: 'doughnut',
+    data: { labels: metrics.cv_status_labels, datasets: [{ data: metrics.cv_status_values, backgroundColor: palette }] },
+    options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
+});
+
+new Chart(document.getElementById('placementStatusChart'), {
+    type: 'doughnut',
+    data: { labels: metrics.placement_labels, datasets: [{ data: metrics.placement_values, backgroundColor: ['#27ae60', '#eb5757', '#f2994a', '#828282'] }] },
+    options: { plugins: { legend: { position: 'bottom', labels: { font: { size: 11 } } } } }
+});
+
+new Chart(document.getElementById('trendChart'), {
+    type: 'line',
+    data: { labels: metrics.trend_labels, datasets: [{ label: 'Candidates Assigned', data: metrics.trend_values, borderColor: '#2952e3', backgroundColor: 'rgba(41,82,227,.1)', tension: .3, fill: true }] },
+    options: { plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('freelancerChart'), {
+    type: 'bar',
+    data: {
+        labels: metrics.freelancer_workload.map(r => r.freelancer_hr__name),
+        datasets: [{ label: 'Candidates', data: metrics.freelancer_workload.map(r => r.count), backgroundColor: '#2952e3' }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('clientChart'), {
+    type: 'bar',
+    data: {
+        labels: metrics.client_distribution.map(r => r.client_company__name),
+        datasets: [{ label: 'Candidates', data: metrics.client_distribution.map(r => r.count), backgroundColor: '#27ae60' }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+});
+
+new Chart(document.getElementById('roleChart'), {
+    type: 'bar',
+    data: {
+        labels: metrics.role_distribution.map(r => r.job_role__title),
+        datasets: [{ label: 'Candidates', data: metrics.role_distribution.map(r => r.count), backgroundColor: '#f2994a' }]
+    },
+    options: { indexAxis: 'y', plugins: { legend: { display: false } } }
+});
+</script>
+{% endblock %}

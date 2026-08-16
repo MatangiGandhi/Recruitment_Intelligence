@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Settings{% endblock %}
+{% block page_heading %}Settings{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-6">
+        <div class="card-surface">
+            <h2 class="section-heading">Change Password</h2>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Current Password</label>
+                    {{ password_form.old_password }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">New Password</label>
+                    {{ password_form.new_password1 }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Confirm New Password</label>
+                    {{ password_form.new_password2 }}
+                </div>
+                {% if password_form.errors %}
+                    <div class="alert alert-danger py-2 small">Please correct the errors below and try again.</div>
+                {% endif %}
+                <button type="submit" class="btn btn-primary">Update Password</button>
+            </form>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card-surface">
+            <h2 class="section-heading">System Information</h2>
+            <table class="table table-sm">
+                <tr><th>Database Engine</th><td>{{ system_info.db_engine }} <span class="text-muted-sm">({{ system_info.db_vendor }})</span></td></tr>
+                <tr><th>Google Integration Mode</th><td><span class="badge bg-{% if system_info.google_integration_mode == 'live' %}success{% else %}secondary{% endif %}">{{ system_info.google_integration_mode|upper }}</span></td></tr>
+                <tr><th>AI Agent Mode</th><td><span class="badge bg-info text-dark">{{ system_info.ai_agent_mode|upper }} (deterministic / demo logic)</span></td></tr>
+                <tr><th>AI Auto-Approve</th><td>{{ system_info.ai_auto_approve|yesno:"Enabled,Disabled (human approval required)" }}</td></tr>
+            </table>
+            <p class="text-muted-sm mb-0">To switch database or integration modes, edit your <code>.env</code> file — see README.md.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

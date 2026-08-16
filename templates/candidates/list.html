@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load core_extras %}
+{% block title %}Candidates{% endblock %}
+{% block page_heading %}Candidate Management{% endblock %}
+{% block content %}
+<div class="table-card">
+    <div class="table-toolbar">
+        <form class="filter-form" method="get">
+            <input type="text" name="q" class="form-control" placeholder="Search by name..." value="{{ q }}" style="width:200px">
+            <select name="cv_status" class="form-select" onchange="this.form.submit()">
+                <option value="">All CV Statuses</option>
+                {% for value, label in cv_status_choices %}
+                    <option value="{{ value }}" {% if value == cv_status %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="placement_status" class="form-select" onchange="this.form.submit()">
+                <option value="">All Placement Statuses</option>
+                {% for value, label in placement_status_choices %}
+                    <option value="{{ value }}" {% if value == placement_status %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            <select name="client" class="form-select" onchange="this.form.submit()">
+                <option value="">All Clients</option>
+                {% for c in clients %}
+                    <option value="{{ c.id }}" {% if client_id == c.id|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <select name="freelancer" class="form-select" onchange="this.form.submit()">
+                <option value="">All Freelancer HRs</option>
+                {% for f in freelancers %}
+                    <option value="{{ f.id }}" {% if freelancer_id == f.id|stringformat:"s" %}selected{% endif %}>{{ f.name }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+        {% if current_role != "FREELANCER" %}
+        <a href="{% url 'candidates:create' %}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg"></i> Add Candidate</a>
+        {% endif %}
+    </div>
+
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th><a href="?{% param_replace sort='name' %}" class="text-reset">Name</a></th>
+                    <th>CV Status</th>
+                    <th>Freelancer HR</th>
+                    <th>Client Company</th>
+                    <th>Role</th>
+                    <th><a href="?{% param_replace sort='date_assigned' %}" class="text-reset">Date Assigned</a></th>
+                    <th>Placement Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for candidate in page_obj.object_list %}
+                <tr>
+                    <td><a href="{% url 'candidates:detail' candidate.pk %}" class="fw-semibold text-reset">{{ candidate.name }}</a></td>
+                    <td><span class="badge bg-{{ candidate.cv_status|status_badge }}">{{ candidate.get_cv_status_display }}</span></td>
+                    <td>{{ candidate.freelancer_hr|default:"—" }}</td>
+                    <td>{{ candidate.client_company|default:"—" }}</td>
+                    <td>{{ candidate.job_role|default:"—" }}</td>
+                    <td>{{ candidate.date_assigned|default:"—" }}</td>
+                    <td>
+                        {% if candidate.placement_status %}
+                        <span class="badge bg-{{ candidate.placement_status|status_badge }}">{{ candidate.placement_status_display }}</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="text-end">
+                        <a href="{% url 'candidates:update' candidate.pk %}" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="px-3 pb-3">{% include "partials/pagination.html" %}</div>
+    {% else %}
+        {% include "partials/empty_state.html" with message="No candidates match your filters." %}
+    {% endif %}
+</div>
+{% endblock %}

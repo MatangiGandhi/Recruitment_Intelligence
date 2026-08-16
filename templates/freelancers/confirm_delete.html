@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Delete Freelancer HR{% endblock %}
+{% block page_heading %}Delete Freelancer HR{% endblock %}
+{% block content %}
+<div class="form-card">
+    <p>Are you sure you want to delete <strong>{{ object.name }}</strong>? Their candidates will be kept but unassigned.</p>
+    <form method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger">Yes, Delete</button>
+        <a href="{% url 'freelancers:list' %}" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

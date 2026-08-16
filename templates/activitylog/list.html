@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Activity Logs{% endblock %}
+{% block page_heading %}Activity / Audit Logs{% endblock %}
+{% block content %}
+<div class="table-card">
+    <div class="table-toolbar">
+        <form class="filter-form" method="get">
+            <input type="text" name="q" class="form-control" placeholder="Search object..." value="{{ q }}" style="width:200px">
+            <select name="action" class="form-select" onchange="this.form.submit()">
+                <option value="">All Actions</option>
+                {% for value, label in action_choices %}<option value="{{ value }}" {% if value == current_action %}selected{% endif %}>{{ label }}</option>{% endfor %}
+            </select>
+            <button class="btn btn-outline-secondary btn-sm" type="submit"><i class="bi bi-search"></i></button>
+        </form>
+    </div>
+    {% if page_obj.object_list %}
+    <div class="table-responsive">
+        <table class="table">
+            <thead><tr><th>When</th><th>User</th><th>Action</th><th>Object</th><th>Description</th></tr></thead>
+            <tbody>
+            {% for log in page_obj.object_list %}
+                <tr>
+                    <td class="text-muted-sm">{{ log.timestamp|date:"d M Y, H:i:s" }}</td>
+                    <td>{{ log.user|default:"System" }}</td>
+                    <td><span class="badge bg-secondary">{{ log.get_action_display }}</span></td>
+                    <td>{{ log.model_name }}: {{ log.object_repr|truncatechars:40 }}</td>
+                    <td class="text-muted-sm">{{ log.description|truncatechars:80 }}</td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <div class="px-3 pb-3">{% include "partials/pagination.html" %}</div>
+    {% else %}{% include "partials/empty_state.html" with message="No activity logged yet." %}{% endif %}
+</div>
+{% endblock %}
