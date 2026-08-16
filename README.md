@@ -1,4 +1,4 @@
-# ZesTechinc Recruitment Management + Business Analytics Platform
+# Recruitment Intelligence + Business Analytics Platform
 
 Built for the MBA Business Analytics SIP:
 **"A Study on Recruitment Process Optimization Through Intelligent Workflow Automation: A Case Study of ZesTechinc"**
