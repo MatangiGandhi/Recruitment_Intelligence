@@ -319,3 +319,39 @@ File Storage  → Google Drive
 Analytics     → Django Analytics Dashboard
 Testing       → Django Test Framework
 Version Ctrl  → Git/GitHub
+
+---
+
+## 16.  Installation and Setup
+
+### 16.1 Clone the repository
+
+```bash
+git clone https://github.com/MatangiGandhi/Recruitment_Intelligence.git
+cd Recruitment_Intelligence
+
+```windows
+python -m venv venv
+venv\Scripts\activate
+
+```Install dependencies
+pip install -r requirements.txt
+
+```Configure environment variables
+    Create a .env file in the project root.
+    Use .env.example as the reference:
+DJANGO_SECRET_KEY=your-secret-key
+DJANGO_DEBUG=True
+
+```Apply database migrations
+python manage.py migrate
+
+``` Run the test suite
+python manage.py test
+    Expected result:
+    Ran 46 tests
+    OK
+
+```Start the development server
+python manage.py runserver
+Open the application at: http://127.0.0.1:8000/
